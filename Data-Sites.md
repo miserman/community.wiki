@@ -52,3 +52,48 @@ sequenceDiagram
   Browser ->> Browser : Reprocess data
   Browser -->> User: Show data
 ```
+
+## Community Sites
+
+Community's data sites are built in part on its [data documentation](../Data-Documentation) mechanism, which preprocesses the data and adds external variable information if provided.
+
+Once data are provided and documented, the design of the site has to be specified in an R script, `site.R`.
+
+Like the standalone data documentation process, the site building process has to be initialized once with [init_site()](../../blob/main/R/init_site.R), and then rebuilt whenever data are added or the design is changed with [site_build()](../../blob/main/R/site_build.R).
+
+```mermaid
+graph TB
+  subgraph Initialize
+    direction TB
+    init_site("init_site()") -- make template --> site[site.R]
+    init_site -- make tempate --> build_script[build.R]
+  end
+  Initialize --> do_doc{with_data?}
+  do_doc --> init("init_data()")
+  subgraph Build
+    direction TB
+    site ==> build("site_build()")
+    build --> settings[docs/settings.json]
+    build --> process(data_preprocess)
+    data --> process
+    process --> datajs[data.json]
+    build --> html[index.html]
+    settings --> html
+  end
+  subgraph Human
+    direction TB
+    script(edit data build/update script) --> build_script
+    edit(edit site design) ==> site
+    provide(provide existing data) --> data
+  end
+  subgraph Document
+  init -- make template --> documentation[docs/datapackage.json]
+  add("data_add()") -- associate data file --> documentation
+  data[data.csv] --> add
+  end
+  Human -- when first creating site --> init_site
+  Human == after updates ==> build
+  Human -- after data update --> add
+  build_script --> data
+  documentation --> build
+```
