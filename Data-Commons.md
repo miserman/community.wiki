@@ -75,4 +75,4 @@ graph TB
   reformat --> coverage["{output}/coverage.csv"]:::file
 ```
 
-If a `run_after` script is specified, this will be run after the new unified files are made, which can be used to rebuild a [data site](../Data-Sites) in the view's output directory.
+If a `run_after` script is specified, this will be run after the new unified files are made, which can be used to rebuild a [data site](./Data-Sites) in the view's output directory.
