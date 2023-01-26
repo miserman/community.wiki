@@ -59,6 +59,8 @@ Community's data sites are built in part on its [data documentation](./Data-Docu
 
 Once data are provided and documented, the design of the site has to be specified in an R script, `site.R`.
 
+The [Community Example](https://github.com/uva-bi-sdad/community_example) site is an example.
+
 Like the standalone data documentation process, the site building process has to be initialized once with [init_site()](../blob/main/R/init_site.R), and then rebuilt whenever data are added or the design is changed with [site_build()](../blob/main/R/site_build.R).
 
 ```mermaid
