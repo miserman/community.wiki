@@ -55,7 +55,7 @@ sequenceDiagram
 
 ## Community Sites
 
-Community's data sites are built in part on its [data documentation](../Data-Documentation) mechanism, which preprocesses the data and adds external variable information if provided.
+Community's data sites are built in part on its [data documentation](./Data-Documentation) mechanism, which preprocesses the data and adds external variable information if provided.
 
 Once data are provided and documented, the design of the site has to be specified in an R script, `site.R`.
 
