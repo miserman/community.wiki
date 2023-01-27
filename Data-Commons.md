@@ -18,7 +18,7 @@ Two pieces of information define a particular data commons:
 
 The `commons.json` file contains a list of the data repositories that make up the data commons, in the form of GitHub username and repository name strings (`{username}/{repository-name}`).
 
-This list is also kept in `scripts/repos.txt`, which is used to clone, pull, or push the repositories with this included Shell scripts (which may be necessary if you are accessing private repositories).
+This list is also kept in `scripts/repos.txt`, which is used to clone, pull, or push the repositories with the included Shell scripts (which may be necessary if you are accessing private repositories).
 
 The [datacommons_refresh()](../blob/main/R/datacommons_refresh.R) function keeps these lists aligned, and uses them to clone repositories to the `repos` directory, or pull them if they already exist.
 
@@ -31,12 +31,13 @@ graph TB
   refresh -- reconcile lists --> list["reconciled lists"]
   list --> commons
   list --> repos
-  refresh -- for each repo --> exists{exists?}
+  refresh --> update("update repos")
+  update -- for each --> exists{exists?}
   exists -- No --> clone("git clone")
   clone --> output
   exists -- Yes --> pull("git pull")
   pull --> output["repos/repo"]:::file
-  refresh -- after update --> manifest["manifest/repos.json"]:::file
+  update -- after updates --> manifest["manifest/repos.json"]:::file
 ```
 
 Once repositories are established, the [datacommons_map_files()](../blob/main/R/datacommons_map_files.R) function searches for and maps data files, resulting in two mapped files in the `cache` directory:
@@ -53,7 +54,7 @@ graph TB
   mapper -- record state of valid files --> manifest["manifest/files.json"]:::file
 ```
 
-The [datacommons_find_variables()](../blob/main/R/datacommons_find_variables.R) function uses the resulting `cache/variable_map.csv` file, and can be used to find variables within data commons files.
+The [datacommons_find_variables()](../blob/main/R/datacommons_find_variables.R) function uses the resulting `cache/variable_map.csv` file, and can be used to find variables within a data commons.
 
 ## Views
 
@@ -68,7 +69,7 @@ graph TB
   view --> select("selection process")
   map_ids["cache/id_map.json"]:::file --> select
   map_vars["cache/variable_map.csv"]:::file --> select
-  view -- after selection --> manifest["{output}/manifest.json"]:::file
+  select -- after selection --> manifest["{output}/manifest.json"]:::file
   select --> reformat("data_reformat_sdad(files)")
   files["repos/../data.csv"]:::file -- read files --> reformat
   reformat -- for each region type --> unified["{output}/{type}.csv.xz"]:::file
