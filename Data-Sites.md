@@ -80,7 +80,7 @@ graph TB
     build --> process(data_preprocess)
     data -.-> process
     process --> datajs[data.json]:::file
-    build --> html[index.html]
+    build --> html[index.html]:::file
     settings -.-> html
   end
   subgraph Human
@@ -180,7 +180,7 @@ graph TB
   request_queue -- debounce --> request_queue
   request_queue --> run_queue("run_queue()")
   run_queue --> refresh("refresh_conditions()")
-  refresh -- check state --> u
+  u -- updated state --> refresh
   refresh -- if stale, for d in dependants --> is_dataview{{is d dataview?}}
   is_dataview -- Yes --> dataview("conditionals.dataview()")
   dataview -- check state --> dataview
