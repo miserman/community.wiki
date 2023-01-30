@@ -77,7 +77,7 @@ graph TB
     direction TB
     site -.-> build("site_build()")
     build --> settings[docs/settings.json]:::file
-    build --> process(data_preprocess)
+    build -- if needed --> process(data_preprocess)
     data -.-> process
     process --> datajs[data.json]:::file
     build --> html[index.html]:::file
