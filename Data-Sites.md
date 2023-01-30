@@ -71,7 +71,7 @@ graph TB
     init_site("init_site()") -- make template --> site[site.R]:::file
     init_site -- make tempate --> build_script[build.R]:::file
   end
-  Initialize --> do_doc{with_data?}
+  init_site --> do_doc{with_data?}
   do_doc --> init("init_data()")
   subgraph Build
     direction TB
