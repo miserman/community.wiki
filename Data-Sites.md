@@ -100,6 +100,8 @@ graph TB
   Human == after updates ==> build
   Human -- after data/info update --> add
   build_script --> data
+  build_script --> add
+  build_script --> build
   documentation -.-> build
 ```
 
