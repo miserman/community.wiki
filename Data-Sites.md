@@ -63,6 +63,53 @@ The [Community Example](https://github.com/uva-bi-sdad/community_example) site i
 
 Like the standalone data documentation process, the site building process has to be initialized once with [init_site()](../blob/main/R/init_site.R), and then rebuilt whenever data are added or the design is changed with [site_build()](../blob/main/R/site_build.R).
 
+The `init_site` function creates `build.R` and `site.R` files, which specify an example site that can be built right away:
+
+```r
+init_site(".")
+source("build.R")
+site_build(".", bundle_data = TRUE, serve = TRUE, open_after = TRUE)
+```
+
+```mermaid
+graph TB
+  classDef file fill:#ffffff40
+  init("1. init_site()") --> build[build.R]:::file
+  init --> site[site.R]:::file
+  run("2. source()") --> build
+  build --> data[mtcars.csv]:::file
+  build --> add("data_add()")
+  add --> package[docs/data/datapackage.json]:::file
+  data -.-> package
+  site -.-> render
+  render("3. site_build()") --> siteData[docs/mtcars.json]:::file
+  data --> render
+  package -.-> render
+  render("3. site_build()") --> index[docs/index.html]:::file
+  render --> settings[docs/settings.json]:::file
+  siteData -- if bundled --> index
+  settings --> index
+```
+
+Once a site is initialized, you can edit `site.R` to change the design of the site. `build.R` is only informally part of the process, but it can be used to store commands you might need to rerun when data are updated:
+
+```mermaid
+sequenceDiagram
+    User ->> File System: update data.csv
+    User ->> build.R: redocument data
+    build.R -->> File System: rewrite datapackage.json
+    User ->> site.R: edit site design
+    User ->> site_build(): rebuild site
+    site_build() -->> File System: rewrite data.json and index.html
+    loop Design Iterations
+        User ->> site.R: review site, then make more changes
+        User ->> site_build(): rebuild site
+        site_build() -->> File System: rewrite just index.html
+    end
+```
+
+Now we can consider the whole process. The Human box contains a set of possible manual operations, which may interact with the `build.R`, `site.R`, `data.csv`, and/or `measure_info.json` files directly, and may run the `init_site()`, `data_add()`, and `site_build()` functions directly.
+
 ```mermaid
 graph TB
   classDef file fill:#00000040
@@ -91,7 +138,7 @@ graph TB
     edit_info(edit measurement metadata) --> info
   end
   subgraph Document
-  init -- make template --> documentation[docs/datapackage.json]:::file
+  init -- make template --> documentation[docs/data/datapackage.json]:::file
   add("data_add()") -- associate data file --> documentation
   info[measure_info.json]:::file -.-> add
   data[data.csv]:::file -.-> add
