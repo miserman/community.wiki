@@ -77,7 +77,7 @@ graph TB
   init("1. init_site()") --> build[build.R]:::file
   init --> site[site.R]:::file
   run("2. source()") --> build
-  build --> data[mtcars.csv]:::file
+  build --> data[docs/data/mtcars.csv]:::file
   build --> add("data_add()")
   add --> package[docs/data/datapackage.json]:::file
   data -.-> package
