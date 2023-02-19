@@ -3,7 +3,7 @@ Community data sites are websites that allow for data exploration without a serv
 ## Background
 
 ### Data Exploration
-Part of data exploration can be thought of in terms of a _data view_. Say we have a database with many observations of many variable. Conditions on those observations and variables create a window, which provides a more digestible view of the data. Data exploration, then, involves moving this window around by adding and editing conditions -- the data view requests a subset of data and shows it to the user, and the user sends back updated specifications to the data view:
+Part of data exploration can be thought of in terms of a _data view_. Say we have a database with many observations of many variable. Conditions on those observations and variables create a window, which provides a more digestible view (subset) of the data set. Data exploration, then, involves moving this window around by adding and editing conditions and viewing the results:
 
 ```mermaid
 stateDiagram
@@ -13,6 +13,31 @@ direction LR
   User --> Dataview
   Dataview --> Database
 ```
+
+We might break this down further as we start to think about the design and implementation of a data exploration system:
+
+```mermaid
+flowchart RL
+  subgraph Processer
+    Database --> view{{Dataview}}
+    view -.-> Database
+  end
+  subgraph User Interface
+    view ---> Display
+    input_a(Input A) -.-> view
+    input_b(Input B) -.-> view
+  end
+  subgraph User
+    Display --> senses(Senses)
+    senses --> mind{{Mind}}
+    mind -- Analyze --> mind
+    mind -.-> Appendages
+    Appendages -.-> input_a
+    Appendages -.-> input_b
+  end
+```
+
+Here we can better see how the data view, in conjunction with a user interface, acts as an interface layer between the data and user -- the data view collects potentially many inputs to define a subset, then requests that subset and displays it to the user.
 
 ### Website Architecture
 
