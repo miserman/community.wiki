@@ -1,8 +1,8 @@
-In this context, a data commons simply refers to a collection of data repositories, which contain data files that can be combined to form a unified dataset.
+In the context of the `community` repository, a `data commons` simply refers to a collection of data repositories, which contain data files that can be combined to form a unified dataset.
 
 # Data Repositories
 
-Data repositories can be initialized with the [init_repository()](../blob/main/R/init_repository.R) function, but minimally these are GitHub repositories containing data files in an expected format.
+Data repositories can be initialized with the [init_repository()](../blob/main/R/init_repository.R) function, but minimally these are GitHub repositories containing data files in an [expected format]().
 
 The [Social Data Commons: Education](https://github.com/uva-bi-sdad/sdc.education) repository is an example.
 
