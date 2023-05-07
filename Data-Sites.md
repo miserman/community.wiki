@@ -93,7 +93,7 @@ The `init_site` function creates `build.R` and `site.R` files, which specify an 
 ```r
 init_site(".")
 source("build.R")
-site_build(".", bundle_data = TRUE, serve = TRUE, open_after = TRUE)
+site_build(".", bundle_data = TRUE, bundle_package = TRUE, serve = TRUE, open_after = TRUE)
 ```
 
 ```mermaid
@@ -113,6 +113,7 @@ graph TB
   render("3. site_build()") --> index[docs/index.html]:::file
   render --> settings[docs/settings.json]:::file
   siteData -- if bundled --> index
+  package -- if bundled --> settings
   settings --> index
 ```
 
@@ -254,7 +255,7 @@ graph TB
   request_queue -- debounce --> request_queue
   request_queue --> run_queue("run_queue()")
   run_queue --> refresh("refresh_conditions()")
-  u -- updated state --> refresh
+  u -. updated state .-> refresh
   refresh -- if stale, for d in dependants --> is_dataview{{is d dataview?}}
   is_dataview -- Yes --> dataview("conditionals.dataview()")
   dataview -- check state --> dataview
