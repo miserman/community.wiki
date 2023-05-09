@@ -2,7 +2,7 @@ In the context of the `community` repository, a `data commons` simply refers to 
 
 # Data Repositories
 
-Data repositories can be initialized with the [init_repository()](../blob/main/R/init_repository.R) function, but minimally these are GitHub repositories containing data files in an [expected format]().
+Data repositories can be initialized with the [init_repository()](../blob/main/R/init_repository.R) function, but minimally these are GitHub repositories containing data files in an expected format (as handled by [data_reformat_sdad()](https://uva-bi-sdad.github.io/community/reference/data_reformat_sdad.html)).
 
 The [Social Data Commons: Education](https://github.com/uva-bi-sdad/sdc.education) repository is an example.
 
