@@ -91,9 +91,10 @@ Like the standalone data documentation process, the site building process has to
 The `init_site` function creates `build.R` and `site.R` files, which specify an example site that can be built right away:
 
 ```r
-init_site(".")
-source("build.R")
-site_build(".", bundle_data = TRUE, bundle_package = TRUE, serve = TRUE, open_after = TRUE)
+dir <- tempdir()
+init_site(dir)
+source(paste0(dir, "/build.R"), chdir = TRUE)
+site_build(dir, bundle_data = TRUE, bundle_package = TRUE, open_after = TRUE)
 ```
 
 ```mermaid
@@ -142,7 +143,7 @@ graph TB
   subgraph Initialize
     direction TB
     init_site("init_site()") -- make template --> site[site.R]:::file
-    init_site -- make tempate --> build_script[build.R]:::file
+    init_site -- make template --> build_script[build.R]:::file
   end
   init_site --> do_doc{with_data?}
   do_doc --> init("init_data()")
@@ -181,7 +182,7 @@ graph TB
 ### R Internals
 
 Design of the site is specified in R, through functions like [page_navbar()](../blob/main/R/page_navbar.R), [input_number()](../blob/main/R/input_number.R), and [output_plot()](../blob/main/R/output_plot.R). These functions take in some settings like display text and ID,
-and write the HTML snippet for the given component. Some components also write settings separately, which end up in a commons settings object. Together, these effectively pass information from the user, through R, to the site's HTML and JSON.
+and write the HTML snippet for the given component. Some components also write settings separately, which end up in a common settings object. Together, these effectively pass information from the user, through R, to the site's HTML and JSON.
 
 For instance, the [input_button()](../blob/main/R/input_button.R) function enables a data export feature, which has options like `table_format`:
 
@@ -199,9 +200,9 @@ These functions are specified in a single R file (`site.R` by default), which is
 
 When the site is run in a browser, one of the first things it does is retrieve the JavaScript library ([community.js](../blob/main/dev/community.js)) used to manage the data and interface interactions.
 
-One of the first things the community library does is initialize the data and all of the inputs and outputs.
+One of the first things the community library does is initialize the data and all of the inputs and outputs:
 
-#### Data
+#### Data Initialization
 
 For data, initialization means first checking if a dataset is available, and requesting it from the server if it is not. If data has been included in the HTML (`bundle_data = TRUE`), all datasets will be available right away, so no request is made. Once a dataset it available, it is preprocessed to map its entities. This process is all a part of the data handler ([data_handler.js](../blob/main/dev/data_handler.js)); when constructed (`new DataHandler(site)`), the default dataset is preprocessed:
 
@@ -227,7 +228,7 @@ graph TD
 
 This process can be triggered dynamically for each dataset.
 
-#### Inputs and Outputs
+#### Input and Output Initialization
 
 For inputs and outputs, each `input_` and `output_` R function has a corresponding `type`. These types are used to associate the initial input and output components with JavaScript structures and methods. Initializing inputs sometimes also involves retrieving information from the data, such as sets of entities or variables that can be selected from.
 
@@ -256,7 +257,7 @@ graph TB
   request_queue --> run_queue("run_queue()")
   run_queue --> refresh("refresh_conditions()")
   u -. updated state .-> refresh
-  refresh -- if stale, for d in dependants --> is_dataview{{is d dataview?}}
+  refresh -- if stale, for d in dependents --> is_dataview{{is d dataview?}}
   is_dataview -- Yes --> dataview("conditionals.dataview()")
   dataview -- check state --> dataview
   dataview -- if stale --> reprocess("reprocess data")
@@ -264,4 +265,3 @@ graph TB
   dataview --> request_queue
   is_dataview -- No --> d_update("d.update()")
 ```
-
