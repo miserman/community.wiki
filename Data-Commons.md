@@ -1,4 +1,4 @@
-In the context of the `community` repository, a `data commons` simply refers to a collection of data repositories, which contain data files that can be combined to form a unified dataset.
+In the context of the `community` package, a `data commons` simply refers to a collection of data repositories, which contain data files that can be combined to form a unified dataset.
 
 # Data Repositories
 
@@ -12,7 +12,9 @@ A data commons project can be initialized with the [init_datacommons()](../blob/
 
 The [Social Data Commons](https://github.com/uva-bi-sdad/social_data_commons) repository is an example of such a project.
 
-Two pieces of information define a particular data commons:
+The `init_datacommons` function also creates a monitor site to display information about the data commons (e.g., the [Social Data Commons Monitor](https://uva-bi-sdad.github.io/social_data_commons)).
+
+Two pieces of information define a particular data commons: **repositories** and **views**.
 
 ## Repositories
 
@@ -21,6 +23,8 @@ The `commons.json` file contains a list of the data repositories that make up th
 This list is also kept in `scripts/repos.txt`, which is used to clone, pull, or push the repositories with the included Shell scripts (which may be necessary if you are accessing private repositories).
 
 The [datacommons_refresh()](../blob/main/R/datacommons_refresh.R) function keeps these lists aligned, and uses them to clone repositories to the `repos` directory, or pull them if they already exist.
+
+As repositories are established/updated, they are also checked with the [check_repository()](../blob/main/R/check_repository.R) function (if `run_checks` is `TRUE`), and the results are stored along with file information in `manifest/repos.json`.
 
 ```mermaid
 graph TB
@@ -32,20 +36,23 @@ graph TB
   list --> commons
   list --> repos
   refresh --> update("update repos")
-  update -- for each --> exists{exists?}
+  update -- for each --> exists{{exists?}}
   exists -- No --> clone("git clone")
   clone --> output
   exists -- Yes --> pull("git pull")
   pull --> output["repos/repo"]:::file
-  update -- after updates --> manifest["manifest/repos.json"]:::file
+  output -- add file metadata --> manifest["manifest/repos.json"]:::file
+  check("check_repository(#quot;repos/repo#quot;)") -- add check results --> manifest
+  output --> run_checks{{run_checks?}}
+  run_checks --> check
 ```
 
-Once repositories are established, the [datacommons_map_files()](../blob/main/R/datacommons_map_files.R) function searches for and maps data files, resulting in two mapped files in the `cache` directory:
+Once repositories are established, the [datacommons_map_files()](../blob/main/R/datacommons_map_files.R) function searches for and maps data files, resulting in two mapping files in the `cache` directory:
 
 ```mermaid
 graph TB
   classDef file fill:#ffffff40
-  files -- searched for in ./repos --> mapper("datacommons_map_files()")
+  files:::file -- searched for in ./repos --> mapper("datacommons_map_files()")
   mapper -- for each file --> valid{{"has expected variable and ID columns?"}}
   valid -- No --> Ignore
   valid -- Yes --> record("extract information")
@@ -72,7 +79,7 @@ graph TB
   select -- after selection --> manifest["{output}/manifest.json"]:::file
   select --> reformat("data_reformat_sdad(files)")
   files["repos/../data.csv"]:::file -- read files --> reformat
-  reformat -- for each region type --> unified["{output}/{type}.csv.xz"]:::file
+  reformat -- "for each dataset (region type)" --> unified["{output}/{type}.csv.xz"]:::file
   reformat --> coverage["{output}/coverage.csv"]:::file
 ```
 
