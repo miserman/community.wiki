@@ -230,16 +230,15 @@ This process can be triggered dynamically for each dataset.
 
 #### Input and Output Initialization
 
-For inputs and outputs, each `input_` and `output_` R function has a corresponding `type`. These types are used to associate the initial input and output components with JavaScript structures and methods. Initializing inputs sometimes also involves retrieving information from the data, such as sets of entities or variables that can be selected from.
+Each `input_` and `output_` R function has a corresponding JavaScript class. The initial HTML structure written by R and any additional information stored in JSON are used to initialize these classes, then the running site interacts with these classes to receive inputs, and/or provide and update information.
 
 ```mermaid
 graph TB
-  e((e: HTML Element)) --> init("init_input/output(e)")
-  init -- create initial structure --> u["_u[e.id] = {...}"]
-  element["elements[e.type]"] -- bind methods --> u
-  init -- retrieve abstract element --> element
-  u -- initialize --> e_init("_u[e.id].init()")
-  e_init -- update --> e
+  e((e: HTML Element)) -- provide settings / inputs --> u("u = new Class(e, site)")
+  u -- establish internal structure --> u
+  u -- keep display updated --> e
+  site((site: Running Site)) -- update with current state --> u
+  u -- send inputs --> site
 ```
 
 #### Site State
@@ -258,7 +257,7 @@ graph TB
   run_queue --> refresh("refresh_conditions()")
   u -. updated state .-> refresh
   refresh -- if stale, for d in dependents --> is_dataview{{is d dataview?}}
-  is_dataview -- Yes --> dataview("conditionals.dataview()")
+  is_dataview -- Yes --> dataview("dataview.update()")
   dataview -- check state --> dataview
   dataview -- if stale --> reprocess("reprocess data")
   reprocess -- update data selections --> dataview
